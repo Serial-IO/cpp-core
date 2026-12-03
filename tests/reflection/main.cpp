@@ -1,8 +1,5 @@
-#include "cpp_core/reflection.hpp"
-#include "cpp_core/interface/meta.h"
-#include "cpp_core/result.hpp"
-#include "cpp_core/serial_config.hpp"
-#include "cpp_core/strong_types.hpp"
+import std;
+import cpp_core;
 
 namespace cpp_core::tests::reflection
 {
@@ -36,3 +33,7 @@ static_assert(cpp_core::reflection::public_field_count_v<cpp_core::Error> == 2);
 static_assert(!cpp_core::reflection::hasPubliclyReflectableFields<PrivateMemberAggregate>());
 
 } // namespace cpp_core::tests::reflection
+
+int main()
+{
+}

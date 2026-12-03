@@ -1,20 +1,8 @@
-#pragma once
+export module cpp_core:reflection;
 
-#include <meta>
+import std;
 
-#include <concepts>
-#include <cstddef>
-#include <string_view>
-#include <type_traits>
-
-namespace cpp_core::reflection
-{
-
-// Small std::meta helpers for downstream bindings and compile-time validation.
-template <typename T>
-concept ReflectableRecord = std::is_class_v<T> || std::is_union_v<T>;
-
-namespace detail
+namespace cpp_core::reflection::detail
 {
 
 template <typename T> consteval auto publicAccessContext() -> std::meta::access_context
@@ -22,7 +10,14 @@ template <typename T> consteval auto publicAccessContext() -> std::meta::access_
     return std::meta::access_context::unprivileged().via(^^T);
 }
 
-} // namespace detail
+} // namespace cpp_core::reflection::detail
+
+export namespace cpp_core::reflection
+{
+
+// Small std::meta helpers for downstream bindings and compile-time validation.
+template <typename T>
+concept ReflectableRecord = std::is_class_v<T> || std::is_union_v<T>;
 
 template <ReflectableRecord T> [[nodiscard]] consteval auto hasPubliclyReflectableFields() -> bool
 {
@@ -53,8 +48,7 @@ requires std::is_enum_v<E>
     return std::meta::identifier_of(std::meta::enumerators_of(^^E)[Index]);
 }
 
-template <ReflectableRecord T, std::size_t Index>
-[[nodiscard]] consteval auto publicFieldName() -> std::string_view
+template <ReflectableRecord T, std::size_t Index> [[nodiscard]] consteval auto publicFieldName() -> std::string_view
 {
     constexpr auto access_context = detail::publicAccessContext<T>();
     static_assert(!std::meta::has_inaccessible_nonstatic_data_members(^^T, access_context),

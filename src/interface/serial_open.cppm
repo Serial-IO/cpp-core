@@ -1,8 +1,10 @@
-#pragma once
-#include "../error_callback.h"
-#include "../module_api.h"
-#include "../serial_config.hpp"
-#include <cstdint>
+export module cpp_core:serial_open;
+
+import std;
+import :error_callback;
+import :serial_types;
+
+#pragma GCC visibility push(default)
 
 /**
  * @brief Open and configure a serial port.
@@ -15,8 +17,10 @@
  * a failure.
  * @param config Serial line configuration. Includes baud rate, data bits,
  * parity, stop bits, and flow-control mode. Passing `nullptr` results in a failure.
- * @param error_callback [optional] Callback to invoke on error. Defined in error_callback.h. Default is `nullptr`.
+ * @param error_callback [optional] Callback to invoke on error. Default is `nullptr`.
  * @return A positive opaque handle on success or a negative value from ::cpp_core::StatusCode on failure.
  */
-MODULE_API auto serialOpen(const char *port, const cpp_core::SerialConfig *config,
-                           ErrorCallbackT error_callback = nullptr) -> intptr_t;
+export extern "C" auto serialOpen(const char *port, const cpp_core::SerialConfig *config,
+                                  ErrorCallbackT error_callback = nullptr) -> std::intptr_t;
+
+#pragma GCC visibility pop

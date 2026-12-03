@@ -1,13 +1,18 @@
-#pragma once
-#include "../error_callback.h"
-#include "../module_api.h"
-#include <cstdint>
+export module cpp_core:serial_out_bytes_total;
+
+import std;
+import :error_callback;
+
+#pragma GCC visibility push(default)
 
 /**
  * @brief Total number of bytes transmitted since the port was opened.
  *
  * @param handle Port handle.
- * @param error_callback [optional] Callback to invoke on error. Defined in error_callback.h. Default is `nullptr`.
+ * @param error_callback [optional] Callback to invoke on error. Default is `nullptr`.
  * @return Total number of bytes written or a negative error code from ::cpp_core::StatusCode on error.
  */
-MODULE_API auto serialOutBytesTotal(int64_t handle, ErrorCallbackT error_callback = nullptr) -> int64_t;
+export extern "C" auto serialOutBytesTotal(std::int64_t handle, ErrorCallbackT error_callback = nullptr)
+    -> std::int64_t;
+
+#pragma GCC visibility pop

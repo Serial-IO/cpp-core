@@ -1,13 +1,16 @@
-#pragma once
-#include "../error_callback.h"
-#include "../module_api.h"
+export module cpp_core:serial_set_error_callback;
+
+import :error_callback;
+
+#pragma GCC visibility push(default)
 
 /**
  * @brief Register a callback that is invoked whenever an error occurs.
  *
  * Pass `nullptr` to disable the callback.
  *
- * @param error_callback Callback to invoke on error. Defined in error_callback.h. Default is `nullptr`. Gets
- * invoked on any error.
+ * @param error_callback Callback to invoke on any error, or `nullptr` to disable it.
  */
-MODULE_API void serialSetErrorCallback(ErrorCallbackT error_callback);
+export extern "C" void serialSetErrorCallback(ErrorCallbackT error_callback);
+
+#pragma GCC visibility pop

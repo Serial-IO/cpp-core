@@ -1,7 +1,9 @@
-#pragma once
-#include "../error_callback.h"
-#include "../module_api.h"
-#include <cstdint>
+export module cpp_core:serial_in_bytes_waiting;
+
+import std;
+import :error_callback;
+
+#pragma GCC visibility push(default)
 
 /**
  * @brief Query how many bytes are immediately available to read.
@@ -19,7 +21,9 @@
  * @endcode
  *
  * @param handle Port handle.
- * @param error_callback [optional] Callback to invoke on error. Defined in error_callback.h. Default is `nullptr`.
+ * @param error_callback [optional] Callback to invoke on error. Default is `nullptr`.
  * @return Bytes available for instant reading or a negative error code from ::cpp_core::StatusCode on error.
  */
-MODULE_API auto serialInBytesWaiting(int64_t handle, ErrorCallbackT error_callback = nullptr) -> int;
+export extern "C" auto serialInBytesWaiting(std::int64_t handle, ErrorCallbackT error_callback = nullptr) -> int;
+
+#pragma GCC visibility pop

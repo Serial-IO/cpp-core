@@ -1,7 +1,9 @@
-#pragma once
-#include "../error_callback.h"
-#include "../module_api.h"
-#include <cstdint>
+export module cpp_core:serial_set_baudrate;
+
+import std;
+import :error_callback;
+
+#pragma GCC visibility push(default)
 
 /**
  * @brief Change the baud rate of an already-open serial port.
@@ -15,7 +17,10 @@
  *
  * @param handle Port handle obtained from serialOpen().
  * @param baudrate New baud rate in bit/s (>= 300).
- * @param error_callback [optional] Callback to invoke on error. Defined in error_callback.h. Default is `nullptr`.
+ * @param error_callback [optional] Callback to invoke on error. Default is `nullptr`.
  * @return 0 on success or a negative error code from ::cpp_core::StatusCode on error.
  */
-MODULE_API auto serialSetBaudrate(int64_t handle, int baudrate, ErrorCallbackT error_callback = nullptr) -> int;
+export extern "C" auto serialSetBaudrate(std::int64_t handle, int baudrate, ErrorCallbackT error_callback = nullptr)
+    -> int;
+
+#pragma GCC visibility pop

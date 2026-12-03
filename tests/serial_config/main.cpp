@@ -1,5 +1,5 @@
-#include "cpp_core/serial_config.hpp"
-#include "cpp_core/reflection.hpp"
+import std;
+import cpp_core;
 
 namespace cpp_core::tests::serial_config
 {
@@ -72,3 +72,7 @@ static_assert(cpp_core::reflection::publicFieldName<SerialConfig, 4>() == "flow_
 static_assert(cpp_core::reflection::publicFieldName<SerialTimeoutConfig, 0>() == "timeout_ms");
 
 } // namespace cpp_core::tests::serial_config
+
+int main()
+{
+}

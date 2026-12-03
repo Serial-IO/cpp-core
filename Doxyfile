@@ -4,8 +4,7 @@
 
 # Project related --------------------------------------------------------
 PROJECT_NAME           = "cpp-core"
-PROJECT_BRIEF          = "Header-only C++ helper library"
-PROJECT_NUMBER         = "1.0"
+PROJECT_BRIEF          = "C++ module for the Serial-IO bindings"
 OUTPUT_DIRECTORY       = docs
 CREATE_SUBDIRS         = NO
 
@@ -16,9 +15,11 @@ EXTRACT_STATIC         = YES
 EXTRACT_ANON_NSPACES   = YES
 
 # Source files -----------------------------------------------------------
-INPUT                  = include README.md LICENSE
-FILE_PATTERNS          = *.h *.hpp *.md
+INPUT                  = src README.md LICENSE
+FILE_PATTERNS          = *.cppm *.md
+EXTENSION_MAPPING      = cppm=C++
 RECURSIVE              = YES
+USE_MDFILE_AS_MAINPAGE = README.md
 
 # HTML output ------------------------------------------------------------
 GENERATE_HTML          = YES
@@ -41,5 +42,5 @@ CALLER_GRAPH           = YES
 
 # Misc ------------------------------------------------------------------
 FULL_PATH_NAMES        = NO
-STRIP_FROM_PATH        = include
+STRIP_FROM_PATH        = src
 GENERATE_TREEVIEW      = YES 

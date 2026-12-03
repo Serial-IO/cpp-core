@@ -1,29 +1,24 @@
-#include "cpp_core/serial.h"
-#include "cpp_core/serial_config.hpp"
-#include "cpp_core/validation.hpp"
-
-#include <array>
-#include <cstdint>
-#include <type_traits>
+import std;
+import cpp_core;
 
 namespace cpp_core::tests::serial_interface
 {
 
 using MetaFn = void (*)(Meta *);
-using WaitForDrainFn = int (*)(int64_t, ErrorCallbackT);
-using OpenFn = intptr_t (*)(const char *, const SerialConfig *, ErrorCallbackT);
-using ReadFn = int (*)(int64_t, std::uint8_t *, int, const SerialTimeoutConfig *, ErrorCallbackT);
-using ReadUntilSequenceFn = int (*)(int64_t, std::uint8_t *, int, const SerialTimeoutConfig *, const std::uint8_t *,
-                                    int, ErrorCallbackT);
-using WriteFn = int (*)(int64_t, const std::uint8_t *, int, const SerialTimeoutConfig *, ErrorCallbackT);
-using GetDataBitsFn = DataBits (*)(int64_t, ErrorCallbackT);
-using GetParityFn = Parity (*)(int64_t, ErrorCallbackT);
-using GetStopBitsFn = StopBits (*)(int64_t, ErrorCallbackT);
-using GetFlowControlFn = FlowControl (*)(int64_t, ErrorCallbackT);
-using SetDataBitsFn = int (*)(int64_t, DataBits, ErrorCallbackT);
-using SetParityFn = int (*)(int64_t, Parity, ErrorCallbackT);
-using SetStopBitsFn = int (*)(int64_t, StopBits, ErrorCallbackT);
-using SetFlowControlFn = int (*)(int64_t, FlowControl, ErrorCallbackT);
+using WaitForDrainFn = int (*)(std::int64_t, ErrorCallbackT);
+using OpenFn = std::intptr_t (*)(const char *, const SerialConfig *, ErrorCallbackT);
+using ReadFn = int (*)(std::int64_t, std::uint8_t *, int, const SerialTimeoutConfig *, ErrorCallbackT);
+using ReadUntilSequenceFn = int (*)(std::int64_t, std::uint8_t *, int, const SerialTimeoutConfig *,
+                                    const std::uint8_t *, int, ErrorCallbackT);
+using WriteFn = int (*)(std::int64_t, const std::uint8_t *, int, const SerialTimeoutConfig *, ErrorCallbackT);
+using GetDataBitsFn = DataBits (*)(std::int64_t, ErrorCallbackT);
+using GetParityFn = Parity (*)(std::int64_t, ErrorCallbackT);
+using GetStopBitsFn = StopBits (*)(std::int64_t, ErrorCallbackT);
+using GetFlowControlFn = FlowControl (*)(std::int64_t, ErrorCallbackT);
+using SetDataBitsFn = int (*)(std::int64_t, DataBits, ErrorCallbackT);
+using SetParityFn = int (*)(std::int64_t, Parity, ErrorCallbackT);
+using SetStopBitsFn = int (*)(std::int64_t, StopBits, ErrorCallbackT);
+using SetFlowControlFn = int (*)(std::int64_t, FlowControl, ErrorCallbackT);
 using EventCallback = void (*)(PortEvent, const char *);
 using SetEventCallbackFn = int (*)(EventCallback, ErrorCallbackT);
 
@@ -71,3 +66,7 @@ static_assert(validateTimeoutConfig<int>(nullptr, nullptr) == StatusCode::Config
 static_assert(validateBuffer<int>(&kByte, 1, nullptr) == StatusCode::kSuccess);
 
 } // namespace cpp_core::tests::serial_interface
+
+int main()
+{
+}

@@ -1,7 +1,9 @@
-#pragma once
-#include "../error_callback.h"
-#include "../module_api.h"
-#include "../strong_types.hpp"
+export module cpp_core:serial_set_event_callback;
+
+import :error_callback;
+import :serial_types;
+
+#pragma GCC visibility push(default)
 
 /**
  * @brief Register or clear the serial-port lifecycle event callback.
@@ -11,8 +13,10 @@
  * Passing `nullptr` clears the callback and stops monitoring.
  *
  * @param callback_fn Notification callback or `nullptr` to stop monitoring.
- * @param error_callback [optional] Callback to invoke on error. Defined in error_callback.h. Default is `nullptr`.
+ * @param error_callback [optional] Callback to invoke on error. Default is `nullptr`.
  * @return 0 on success or a negative error code from ::cpp_core::StatusCode on error.
  */
-MODULE_API auto serialSetEventCallback(void (*callback_fn)(cpp_core::PortEvent event, const char *port),
-                                       ErrorCallbackT error_callback = nullptr) -> int;
+export extern "C" auto serialSetEventCallback(void (*callback_fn)(cpp_core::PortEvent event, const char *port),
+                                              ErrorCallbackT error_callback = nullptr) -> int;
+
+#pragma GCC visibility pop

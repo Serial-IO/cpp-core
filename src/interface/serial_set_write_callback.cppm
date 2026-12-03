@@ -1,11 +1,14 @@
-#pragma once
-#include "../module_api.h"
+export module cpp_core:serial_set_write_callback;
+
+#pragma GCC visibility push(default)
 
 /**
  * @brief Register a callback that is invoked whenever bytes are written.
  *
  * Pass `nullptr` to disable the callback.
  *
- * @param callback Function receiving the number of bytes that have just been written.
+ * @param callback_fn Function receiving the number of bytes that have just been written.
  */
-MODULE_API void serialSetWriteCallback(void (*callback_fn)(int bytes_written));
+export extern "C" void serialSetWriteCallback(void (*callback_fn)(int bytes_written));
+
+#pragma GCC visibility pop

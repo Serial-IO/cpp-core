@@ -1,8 +1,10 @@
-#pragma once
-#include "../error_callback.h"
-#include "../module_api.h"
-#include "../strong_types.hpp"
-#include <cstdint>
+export module cpp_core:serial_set_flow_control;
+
+import std;
+import :error_callback;
+import :serial_types;
+
+#pragma GCC visibility push(default)
 
 /**
  * @brief Configure the flow-control mode for an open serial port.
@@ -20,8 +22,10 @@
  *
  * @param handle Port handle obtained from serialOpen().
  * @param flow_mode Flow-control mode.
- * @param error_callback [optional] Callback to invoke on error. Defined in error_callback.h. Default is `nullptr`.
+ * @param error_callback [optional] Callback to invoke on error. Default is `nullptr`.
  * @return 0 on success or a negative error code from ::cpp_core::StatusCode on error.
  */
-MODULE_API auto serialSetFlowControl(int64_t handle, cpp_core::FlowControl flow_mode,
-                                     ErrorCallbackT error_callback = nullptr) -> int;
+export extern "C" auto serialSetFlowControl(std::int64_t handle, cpp_core::FlowControl flow_mode,
+                                            ErrorCallbackT error_callback = nullptr) -> int;
+
+#pragma GCC visibility pop

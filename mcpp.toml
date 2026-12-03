@@ -1,0 +1,25 @@
+[package]
+name = "cpp-core"
+namespace = "serial-io"
+version = "4.0.0"
+standard = "c++26"
+mcpp = ">=2026.11.22.1"
+description = "Shared C++ API and serial ABI for the Serial-IO platform bindings"
+repo = "https://github.com/Serial-IO/cpp-core"
+
+[toolchain]
+default = "gcc@16.2.0"
+
+[lib]
+path = "src/cpp_core.cppm"
+
+[build]
+dialect_cxxflags = ["-freflection"]
+compile_commands = "compile_commands.json"
+
+[test]
+discover = ["tests/**/*.cpp", "!tests/downstream/**"]
+programs = "directory"
+
+[profile.check]
+cxxflags = ["-Wall", "-Wextra", "-Wpedantic", "-Wconversion", "-Wsign-conversion", "-Wshadow", "-Wundef", "-Werror"]

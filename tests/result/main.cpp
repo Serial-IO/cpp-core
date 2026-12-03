@@ -1,4 +1,5 @@
-#include "cpp_core/result.hpp"
+import std;
+import cpp_core;
 
 namespace cpp_core::tests::result
 {
@@ -52,3 +53,7 @@ static_assert(!propagateStatusFailure().has_value());
 static_assert(propagateStatusFailure().error() == StatusCode::Io::kReadError);
 
 } // namespace cpp_core::tests::result
+
+int main()
+{
+}

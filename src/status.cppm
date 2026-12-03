@@ -1,8 +1,6 @@
-#pragma once
+export module cpp_core:status;
 
-#include <cstdint>
-#include <limits>
-#include <string_view>
+import std;
 
 namespace cpp_core::status_codes
 {
@@ -70,7 +68,7 @@ template <typename Derived> struct CategoryBase
 
 } // namespace detail
 
-struct StatusCode
+export struct StatusCode
 {
     using ValueType = detail::ValueType;
     static constexpr ValueType kSuccess = 0;
@@ -151,7 +149,7 @@ struct StatusCode
 
 } // namespace cpp_core::status_codes
 
-namespace cpp_core
+export namespace cpp_core
 {
 
 using StatusCodeValue = ::cpp_core::status_codes::detail::ValueType;

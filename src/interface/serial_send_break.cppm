@@ -1,7 +1,9 @@
-#pragma once
-#include "../error_callback.h"
-#include "../module_api.h"
-#include <cstdint>
+export module cpp_core:serial_send_break;
+
+import std;
+import :error_callback;
+
+#pragma GCC visibility push(default)
 
 /**
  * @brief Send a break condition on the serial line.
@@ -18,7 +20,10 @@
  *
  * @param handle Port handle obtained from serialOpen().
  * @param duration_ms Break duration in milliseconds (> 0).
- * @param error_callback [optional] Callback to invoke on error. Defined in error_callback.h. Default is `nullptr`.
+ * @param error_callback [optional] Callback to invoke on error. Default is `nullptr`.
  * @return 0 on success or a negative error code from ::cpp_core::StatusCode on error.
  */
-MODULE_API auto serialSendBreak(int64_t handle, int duration_ms, ErrorCallbackT error_callback = nullptr) -> int;
+export extern "C" auto serialSendBreak(std::int64_t handle, int duration_ms, ErrorCallbackT error_callback = nullptr)
+    -> int;
+
+#pragma GCC visibility pop

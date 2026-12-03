@@ -1,7 +1,9 @@
-#pragma once
-#include "../error_callback.h"
-#include "../module_api.h"
-#include <cstdint>
+export module cpp_core:serial_wait_for_drain;
+
+import std;
+import :error_callback;
+
+#pragma GCC visibility push(default)
 
 /**
  * @brief Wait until the operating-system driver has physically sent every queued byte.
@@ -24,7 +26,9 @@
  * @endcode
  *
  * @param handle Port handle.
- * @param error_callback [optional] Callback to invoke on error. Defined in error_callback.h. Default is `nullptr`.
+ * @param error_callback [optional] Callback to invoke on error. Default is `nullptr`.
  * @return 0 on success or a negative error code from ::cpp_core::StatusCode on error.
  */
-MODULE_API auto serialWaitForDrain(int64_t handle, ErrorCallbackT error_callback = nullptr) -> int;
+export extern "C" auto serialWaitForDrain(std::int64_t handle, ErrorCallbackT error_callback = nullptr) -> int;
+
+#pragma GCC visibility pop

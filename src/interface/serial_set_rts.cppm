@@ -1,7 +1,9 @@
-#pragma once
-#include "../error_callback.h"
-#include "../module_api.h"
-#include <cstdint>
+export module cpp_core:serial_set_rts;
+
+import std;
+import :error_callback;
+
+#pragma GCC visibility push(default)
 
 /**
  * @brief Set or clear the Request To Send (RTS) modem control line.
@@ -13,7 +15,9 @@
  *
  * @param handle Port handle obtained from serialOpen().
  * @param state Non-zero to assert (HIGH), zero to de-assert (LOW).
- * @param error_callback [optional] Callback to invoke on error. Defined in error_callback.h. Default is `nullptr`.
+ * @param error_callback [optional] Callback to invoke on error. Default is `nullptr`.
  * @return 0 on success or a negative error code from ::cpp_core::StatusCode on error.
  */
-MODULE_API auto serialSetRts(int64_t handle, int state, ErrorCallbackT error_callback = nullptr) -> int;
+export extern "C" auto serialSetRts(std::int64_t handle, int state, ErrorCallbackT error_callback = nullptr) -> int;
+
+#pragma GCC visibility pop
