@@ -3,7 +3,9 @@ name: 'Compile Checks'
 on:
   push:
     branches:
-      - '*'
+      - '**'
+    tags:
+      - 'v*'
   pull_request:
   workflow_dispatch:
 
@@ -11,37 +13,38 @@ jobs:
   compile_checks:
     name: 'Compile checks'
     runs-on: ubuntu-24.04
+    env:
+      MCPP_VERSION: '2026.11.22.1'
+      MCPP_LINUX_X64_SHA256: '4cdc93556ba5352f1df11ebc5a4c0151a68314f66fffa442cc3d565965ab9427'
 
     steps:
       - name: 'Checkout repository'
         uses: actions/checkout@v6
 
-      - name: 'Install GCC 16.1 toolchain'
+      - name: 'Install pinned mcpp release'
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y software-properties-common
-          sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
-          sudo apt-get update -qq
-          sudo apt-get install -y gcc-16 g++-16 ninja-build cmake
+          package="mcpp-${MCPP_VERSION}-linux-x86_64"
+          archive="${RUNNER_TEMP}/${package}.tar.gz"
+          curl --fail --silent --show-error --location \
+            --output "$archive" \
+            "https://github.com/mcpp-community/mcpp/releases/download/v${MCPP_VERSION}/${package}.tar.gz"
+          printf '%s  %s\n' "$MCPP_LINUX_X64_SHA256" "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          echo "${RUNNER_TEMP}/${package}/bin" >> "$GITHUB_PATH"
 
-      - name: 'Show toolchain versions'
+      - name: 'Check the generated version partition'
         run: |
-          cmake --version
-          ninja --version
-          gcc-16 --version
-          g++-16 --version
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            python3 scripts/generate_version.py --check --tag "$GITHUB_REF_NAME"
+          else
+            python3 scripts/generate_version.py --check
+          fi
 
-      - name: 'Configure CMAKE'
-        run: |
-          cmake -S . -B build/ci -G Ninja \
-            -DCMAKE_BUILD_TYPE=Debug \
-            -DCMAKE_C_COMPILER=gcc-16 \
-            -DCMAKE_CXX_COMPILER=g++-16
+      - name: 'Run module tests with GCC'
+        run: mcpp test --profile check
 
-      - name: 'Build compile checks'
-        run: |
-          cmake --build build/ci --target cpp_core_compile_tests
+      - name: 'Compile the module tests for MinGW'
+        run: mcpp test --target x86_64-windows-gnu --no-run --profile check
 
-      - name: 'Run CTest if registered tests exist'
-        run: |
-          ctest --test-dir build/ci --output-on-failure --no-tests=ignore
+      - name: 'Test downstream Git and source archive consumption'
+        run: python3 scripts/smoke_test_package.py

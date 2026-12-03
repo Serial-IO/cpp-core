@@ -2,3 +2,5 @@ include/cpp_core/version.hpp
 build/
 .cache/
 compile_commands.json
+target/
+mcpp.lock

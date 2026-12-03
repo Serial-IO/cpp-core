@@ -1,106 +1,87 @@
 # C++ Core
 
-`cpp-core` is the header-only **API and ABI contract** shared by the Serial-IO platform bindings. It defines the exported serial interface, the status-code model, and build-time version information consumed by the platform implementations.
+`cpp-core` is the **API and ABI contract** shared by the Serial-IO platform bindings. The `cpp_core` C++ module exports the serial interface, the status-code model, version metadata, and C++ helpers.
 
-This repository does not provide a ready-to-load shared library by itself. It provides the contract consumed by the platform implementations:
+The platform repositories build the shared libraries that implement this contract.
 
 - [cpp-bindings-linux](https://github.com/Serial-IO/cpp-bindings-linux)
 - [cpp-bindings-windows](https://github.com/Serial-IO/cpp-bindings-windows)
 
 ## Status
 
-`cpp-core` is the canonical definition of the current API line.
-
-- Current baseline compiler: GCC 16.1+
-- Reflection model: GCC `std::meta` with `-freflection`
-- Supported Linux toolchain: GCC 16.1+ in C++26 mode
-- Supported Windows toolchain: MinGW 16.1+ in C++26 mode
-- macOS support: not ready yet
-- Required language mode: C++26
-- Required build system: CMake 3.30+
+- Build tool is mcpp `2026.11.22.1` or later. CI uses that exact release.
+- The pinned compiler is GCC `16.2.0` with libstdc++ in C++26 mode on Linux and MinGW. `-freflection` enables `std::meta` in both the project and the standard-library module.
+- Platform bindings that use the CMake target or include paths from the previous API line should pin `v3.0.0` until their build migrates.
 
 ## What It Provides
 
-- Header-only C++ API definitions with unmangled C linkage under `include/cpp_core`
-- Modern C++26 helper surface for `std::expected`-based error propagation, strong typed config values, and compile-time reflection helpers
-- A generated version surface used consistently across all platform bindings
-- An installable CMake package target: `cpp_core::cpp_core`
+- C++ module exports with unmangled C linkage for the serial functions
+- `std::expected`-based error propagation, strongly typed configuration values, and compile-time reflection helpers
+- Version constants generated from the package manifest
 
 ## Repository Layout
 
-- `include/cpp_core/serial.h`: aggregated C ABI for serial operations
-- `include/cpp_core/status_code.h`: shared status-code model
-- `include/cpp_core/interface/meta.h`: metadata struct and exported `meta` function
+- `src/cpp_core.cppm` exports the public partitions.
+- `src/interface/` contains one module partition per C ABI function. `src/serial.cppm` re-exports those partitions.
+- `tests/downstream` is a standalone consumer project.
 
 ## Quick Start
 
-Consume `cpp-core` as a CMake dependency from another project:
+Pin the release in the consuming project's `mcpp.toml`.
 
-```cmake
-CPMAddPackage(
-  NAME cpp_core
-  GITHUB_REPOSITORY Serial-IO/cpp-core
-  GIT_TAG vX.Y.Z
-)
+```toml
+[package]
+name = "my-binding"
+version = "0.1.0"
+standard = "c++26"
 
-target_link_libraries(my_binding PRIVATE cpp_core::cpp_core)
+[toolchain]
+default = "gcc@16.2.0"
+
+[build]
+dialect_cxxflags = ["-freflection"]
+
+[dependencies.serial-io]
+cpp-core = { git = "https://github.com/Serial-IO/cpp-core.git", tag = "v4.0.0" }
 ```
 
-Use the exported headers in your implementation:
+Import the contract in C++ translation units. Import `std` where the source uses standard-library names.
 
 ```cpp
-#include <cpp_core/serial.h>
-#include <cpp_core/interface/meta.h>
+import std;
+import cpp_core;
 
-auto serialOpen(
-    const char *port,
-    const cpp_core::SerialConfig *config,
-    ErrorCallbackT error_callback
-) -> intptr_t;
-```
-
-Read the version data baked into the checkout:
-
-```cpp
-#include <cpp_core/interface/meta.h>
-
+// Package metadata is available directly from the module.
 cpp_core::Meta metadata{};
-meta(&metadata);
+std::string api_version = metadata.version_string;
 ```
+
+Calling `meta(&metadata)` obtains metadata from a linked platform library.
 
 ## Building This Repository
 
-Native build:
+Install the pinned [mcpp release](https://github.com/mcpp-community/mcpp/releases/tag/v2026.11.22.1). mcpp resolves the pinned GCC toolchain when it builds the project.
 
 ```sh
-cmake -S . -B build -G Ninja
-cmake --build build
-ctest --test-dir build
+mcpp build
+mcpp test --profile check
+mcpp test --target x86_64-windows-gnu --no-run --profile check
 ```
 
-The CMake project exports the package target and also builds these relevant targets:
-
-- `cpp_core::cpp_core`: header-only interface target
-- `cpp_core_compile_tests`: compile-time validation target when testing is enabled
+Run `mcpp build --configure-only` to refresh `compile_commands.json` for the editor.
 
 ## ABI Surface
 
-The main aggregated interface lives in:
-
-```cpp
-#include <cpp_core/serial.h>
-```
-
-The API requires a C++ compiler, while exported functions use unmangled C linkage through `MODULE_API`. Functions either return a status code, return a value-or-negative-status, or return an opaque handle-or-negative-status.
+The module declarations use unmangled C linkage. Functions return a status code, a value or negative status, or an opaque handle or negative status. Platform implementations supply matching `extern "C"` definitions. On Windows, mark the definitions for DLL export with `__declspec(dllexport)` or a linker export list.
 
 Example:
 
 ```cpp
-MODULE_API auto serialOpen(
+extern "C" auto serialOpen(
     const char *port,
     const cpp_core::SerialConfig *config,
     ErrorCallbackT error_callback = nullptr
-) -> intptr_t;
+) -> std::intptr_t;
 ```
 
 Line settings and per-operation timeout settings use explicit configuration
@@ -124,26 +105,16 @@ This model keeps the ABI easy to consume from TypeScript hosts, Rust, Python, or
 
 For C++ callers, the helper surface includes:
 
-- `include/cpp_core/result.hpp`: `Result<T>`, `Status`, `forwardUnexpected(...)`, plus the native `std::expected` monadic operations
-- `include/cpp_core/scope_guard.hpp`: `onScopeExit(...)`, `onScopeFail(...)`, `onScopeSuccess(...)`, `defer(...)`
-- `include/cpp_core/strong_types.hpp`: arithmetic-preserving strong integral wrappers and enum conversion helpers
-- `include/cpp_core/serial_config.hpp`: typed line and timeout config construction with validation helpers
-- `include/cpp_core/reflection.hpp`: GCC 16 / C++26 reflection helpers such as enum/member counts and names, plus public field counts and names
+- `Result<T>`, `Status`, and `forwardUnexpected(...)`, plus the native `std::expected` monadic operations
+- `onScopeExit(...)`, `onScopeFail(...)`, `onScopeSuccess(...)`, and `defer(...)`
+- Strong integral wrappers, enum conversion helpers, and typed line and timeout configuration
+- C++26 reflection helpers for enumerator and public-field counts and names
 
 ## Versioning
 
-Version information is generated from Git during CMake configure and written into `include/cpp_core/version.hpp`.
+The package version comes from `mcpp.toml`. When changing it, run `python3 scripts/generate_version.py` with Python 3.11 or later and commit `src/version_number.cppm` with the manifest. Git checkouts and source archives ship the same generated version partition. Tags use the `v<version>` format.
 
-- Tagged checkout: uses the tag as the base version
-- Additional commits after a tag: appends the commit distance and short hash
-- Dirty working tree: appends `-dirty`
-- No usable tag: falls back to `0.0.0`
-
-The version data is exposed through:
-
-- the `version` namespace in `include/cpp_core/version.hpp`
-- the `cpp_core::Meta` struct
-- the exported `meta(cpp_core::Meta *out)` ABI function
+The `version` namespace and a default-constructed `cpp_core::Meta` expose this version. The Git-related strings in package metadata are empty, and the commit distance and dirty flag are zero. The exported `meta(cpp_core::Meta *out)` function is supplied by the platform library.
 
 ## Relationship to Platform Repositories
 
@@ -157,4 +128,4 @@ Keeping the contract and version surface here avoids ABI drift between platforms
 
 ## License
 
-Licensed under `Apache-2.0`. See [LICENSE](LICENSE).
+See [LICENSE](LICENSE).
